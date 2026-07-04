@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>命題と条件 復習アプリ</title>
+<style>
+:root{--teal:#0aa6a6;--teal2:#087f82;--navy:#17345d;--bg:#eef3f7;--text:#1f2937;--muted:#667085;--good:#1f9d68;--bad:#dc3b3b;--line:#d9e2ec}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans JP","Yu Gothic",sans-serif;background:linear-gradient(#eef4f8,#f8fafc);color:var(--text);min-height:100vh}.app{width:min(1100px,94vw);margin:24px auto}.card{background:#fff;border-radius:26px;box-shadow:0 16px 40px rgba(25,50,85,.12)}.hero{overflow:hidden;margin-bottom:18px}.hero h1{margin:0;background:var(--navy);color:#fff;padding:22px 28px;font-size:clamp(25px,3vw,38px)}.hero .body{padding:24px 28px}.hero p{color:var(--muted);line-height:1.8}.pill{display:inline-block;background:#e8fbfb;color:var(--teal2);border:1px solid #b9ecec;border-radius:999px;padding:8px 14px;font-weight:700}.panel{padding:24px}.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.mode{border:2px solid var(--line);background:#fff;border-radius:18px;padding:18px;text-align:left;cursor:pointer}.mode:hover,.mode.active{border-color:var(--teal);background:#f4ffff}.mode b{font-size:18px}.mode small{display:block;margin-top:6px;color:var(--muted);line-height:1.5}.controls{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}button.primary,button.secondary{border:0;border-radius:14px;padding:13px 20px;font-size:16px;font-weight:800;cursor:pointer}button.primary{background:var(--teal);color:white}button.secondary{background:#edf2f7;color:var(--navy)}button:disabled{opacity:.45}.hidden{display:none!important}.quiz-head{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}.progress{height:12px;background:#e8eef4;border-radius:999px;overflow:hidden;min-width:250px}.progress div{height:100%;background:var(--teal);width:0}.question-box{border:1px solid var(--line);border-radius:22px;padding:24px;margin-top:18px}.tag{display:inline-block;background:var(--teal);color:#fff;border-radius:10px;padding:7px 12px;font-weight:800}.question{font-size:clamp(23px,3vw,38px);line-height:1.5}.choices{display:grid;gap:12px}.choice{border:2px solid var(--line);background:#fff;border-radius:16px;padding:15px 18px;font-size:18px;text-align:left;cursor:pointer}.choice.selected{border-color:var(--teal);background:#edffff}.choice.correct{border-color:var(--good);background:#ecfbf3}.choice.wrong{border-color:var(--bad);background:#fff1f1}.feedback{margin-top:18px;border-radius:16px;padding:16px 18px;line-height:1.8;border-left:7px solid}.feedback.good{background:#effbf5;border-color:var(--good)}.feedback.bad{background:#fff2f2;border-color:var(--bad)}.feedback strong{font-size:20px}.result{text-align:center}.big{font-size:clamp(52px,8vw,92px);color:var(--teal);font-weight:900}.mistake{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px;text-align:left}.math{font-family:"Times New Roman",serif;font-style:italic}@media(max-width:600px){.app{width:96vw;margin:10px auto}.panel,.hero .body{padding:18px}.question-box{padding:18px}.choice{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="app">
+<section class="card hero"><h1>命題と条件　復習アプリ</h1><div class="body"><span class="pill">数学Ⅰ「命題と条件」</span><p>命題・条件・真偽・仮定と結論・集合・反例・同値を、10問の自動採点で復習します。</p></div></section>
+<section id="start" class="card panel"><h2>練習モード</h2><div class="modes">
+<button class="mode active" data-mode="all"><b>総合練習</b><small>全範囲から10問</small></button>
+<button class="mode" data-mode="basic"><b>基礎</b><small>命題・条件・真偽・仮定と結論</small></button>
+<button class="mode" data-mode="set"><b>集合で考える</b><small>P⊂Q、P=Q、真偽</small></button>
+<button class="mode" data-mode="counter"><b>反例</b><small>偽を示す具体例</small></button>
+</div><div class="controls"><button id="startBtn" class="primary">練習を始める</button></div></section>
+<section id="quiz" class="card panel hidden"><div class="quiz-head"><div><div id="progressText"></div><div class="progress"><div id="progressBar"></div></div></div><b>正解 <span id="scoreNow">0</span></b></div><div class="question-box"><span id="tag" class="tag"></span><h2 id="question" class="question"></h2><div id="choices" class="choices"></div><div id="feedback" class="feedback hidden"></div><div class="controls"><button id="checkBtn" class="primary" disabled>答え合わせ</button><button id="nextBtn" class="secondary hidden">次の問題</button></div></div></section>
+<section id="result" class="card panel hidden"><div class="result"><h2>結果</h2><div class="big"><span id="finalScore"></span> / <span id="total"></span></div><p id="message"></p><div class="controls" style="justify-content:center"><button id="retry" class="primary">もう一度</button><button id="home" class="secondary">モード選択へ</button></div><div id="mistakes"></div></div></section>
+</div>
+<script>
+const bank=[
+{m:['basic','all'],c:'命題と条件',q:'「4は整数である」は何か。',a:['命題であり、真','命題であり、偽','条件','命題ではない'],k:0,e:'正しいか正しくないかが定まる文なので命題であり、実際に正しいので真です。'},
+{m:['basic','all'],c:'命題と条件',q:'「1000は大きな数である」は何か。',a:['真の命題','偽の命題','条件','命題ではない'],k:3,e:'「大きい」の基準が定まっていないため、正しいか正しくないかを決められません。'},
+{m:['basic','all'],c:'命題と条件',q:'「xは偶数である」は何か。',a:['真の命題','偽の命題','xに関する条件','命題ではない'],k:2,e:'xの値を決めると真偽が定まるため、xに関する条件です。'},
+{m:['basic','all'],c:'仮定と結論',q:'「nが6の倍数ならば、nは偶数である」の仮定はどれか。',a:['nは偶数','nは6の倍数','nは自然数','6は偶数'],k:1,e:'「pならばq」では、pが仮定、qが結論です。'},
+{m:['basic','all'],c:'仮定と結論',q:'「x²=4ならば、x=2」の結論はどれか。',a:['x²=4','x=2','x=-2','xは実数'],k:1,e:'「ならば」の後ろにあるx=2が結論です。'},
+{m:['set','all'],c:'集合と命題',q:'命題「p⇒q」が真であることと同じなのはどれか。',a:['P∩Q=∅','P⊂Q','Q⊂P','P=Q'],k:1,e:'pを満たすすべてのものがqも満たすので、P⊂Qです。'},
+{m:['set','all'],c:'集合と同値',q:'命題「p⇔q」が成り立つことと同じなのはどれか。',a:['P⊂Q','Q⊂P','P=Q','P∩Q=∅'],k:2,e:'p⇒qとq⇒pがともに真なら、P=Qです。'},
+{m:['set','all'],c:'真偽判定',q:'p：−8＜x＜−5、q：x＜1。命題「p⇒q」の真偽は。',a:['真','偽'],k:0,e:'−8＜x＜−5を満たす実数はすべてx＜1も満たすので真です。'},
+{m:['set','counter','all'],c:'真偽判定',q:'p：−2＜x、q：x＜5。命題「p⇒q」の真偽は。',a:['真','偽'],k:1,e:'x=6はpを満たしますがqを満たしません。よって偽です。'},
+{m:['set','all'],c:'倍数と集合',q:'p：nは12の倍数、q：nは3の倍数。命題「p⇒q」の真偽は。',a:['真','偽'],k:0,e:'12の倍数はすべて3の倍数なので真です。'},
+{m:['counter','all'],c:'反例',q:'p：nは72の約数、q：nは84の約数。反例として適切なのは。',a:['n=1','n=6','n=8','n=12'],k:2,e:'8は72の約数ですが84の約数ではありません。'},
+{m:['counter','all'],c:'反例',q:'「x²=4ならば、x=2」の反例はどれか。',a:['x=2','x=-2','x=0','x=4'],k:1,e:'x=-2なら仮定は真ですが結論は偽です。'},
+{m:['counter','all'],c:'反例',q:'「nが偶数ならば、nは6の倍数」の反例はどれか。',a:['n=2','n=6','n=12','n=18'],k:0,e:'2は偶数ですが6の倍数ではありません。'},
+{m:['basic','all'],c:'全体集合',q:'条件を考えるとき、あらかじめ定める必要があるものは。',a:['反例','全体集合','結論','真偽'],k:1,e:'変数がどの範囲の値をとるかを明確にするため、全体集合を定めます。'},
+{m:['basic','all'],c:'記号',q:'「p⇒q」の読み方はどれか。',a:['pかつq','pまたはq','pならばq','pとqは同値'],k:2,e:'p⇒qは「pならばq」と読みます。'}];
+let mode='all',qs=[],i=0,score=0,sel=null,wrong=[];const $=id=>document.getElementById(id);
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.mode});
+$('startBtn').onclick=start;$('retry').onclick=start;$('home').onclick=()=>{$('result').classList.add('hidden');$('start').classList.remove('hidden')};$('checkBtn').onclick=check;$('nextBtn').onclick=next;
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function start(){qs=shuffle(bank.filter(x=>x.m.includes(mode))).slice(0,10);i=0;score=0;wrong=[];$('start').classList.add('hidden');$('result').classList.add('hidden');$('quiz').classList.remove('hidden');render()}
+function render(){sel=null;$('checkBtn').disabled=true;$('checkBtn').classList.remove('hidden');$('nextBtn').classList.add('hidden');$('feedback').className='feedback hidden';let x=qs[i];$('tag').textContent=x.c;$('question').innerHTML=fmt(x.q);$('choices').innerHTML='';x.a.forEach((t,n)=>{let b=document.createElement('button');b.className='choice';b.innerHTML=fmt(t);b.onclick=()=>{if(!$('feedback').classList.contains('hidden'))return;document.querySelectorAll('.choice').forEach(c=>c.classList.remove('selected'));b.classList.add('selected');sel=n;$('checkBtn').disabled=false};$('choices').appendChild(b)});$('progressText').textContent=`${i+1} / ${qs.length}`;$('progressBar').style.width=`${i/qs.length*100}%`;$('scoreNow').textContent=score}
+function check(){let x=qs[i],cs=[...document.querySelectorAll('.choice')],ok=sel===x.k;cs[x.k].classList.add('correct');if(ok)score++;else{cs[sel].classList.add('wrong');wrong.push({q:x.q,y:x.a[sel],c:x.a[x.k],e:x.e})}$('feedback').className='feedback '+(ok?'good':'bad');$('feedback').innerHTML=`<strong>${ok?'正解':'不正解'}</strong><br>${fmt(x.e)}`;$('checkBtn').classList.add('hidden');$('nextBtn').classList.remove('hidden');$('nextBtn').textContent=i===qs.length-1?'結果を見る':'次の問題';$('scoreNow').textContent=score;$('progressBar').style.width=`${(i+1)/qs.length*100}%`}
+function next(){i++;if(i>=qs.length)finish();else render()}
+function finish(){$('quiz').classList.add('hidden');$('result').classList.remove('hidden');$('finalScore').textContent=score;$('total').textContent=qs.length;let r=score/qs.length;$('message').textContent=r===1?'全問正解です。':r>=.8?'よく理解できています。':r>=.6?'基本事項は理解できています。間違えた問題を確認しましょう。':'教科書の定義に戻って復習しましょう。';$('mistakes').innerHTML=wrong.length?'<h3>間違えた問題</h3>'+wrong.map((x,n)=>`<div class="mistake"><b>${n+1}. ${fmt(x.q)}</b><br>あなたの答え：${fmt(x.y)}<br>正解：${fmt(x.c)}<br><span style="color:var(--muted)">${fmt(x.e)}</span></div>`).join(''):''}
+function fmt(s){return s.replaceAll('p⇒q','<span class="math">p⇒q</span>').replaceAll('q⇒p','<span class="math">q⇒p</span>').replaceAll('p⇔q','<span class="math">p⇔q</span>').replaceAll('P⊂Q','<span class="math">P⊂Q</span>').replaceAll('P=Q','<span class="math">P=Q</span>')}
+</script>
+</body></html>
